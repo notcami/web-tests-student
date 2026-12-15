@@ -1,16 +1,16 @@
 # UI-тесты Testboard
 
-Практика по архитектуре UI-тестов на JavaScript и Playwright для [Testboard](https://testboard.avito.com/).
+Проверки [Testboard](https://testboard.avito.com/) на JavaScript и Playwright в Chromium.
 
-## Сценарии
-
-- Пустая форма входа показывает ошибки «Email обязателен» и «Пароль обязателен».
-- Вход через API подготавливает сессию. Тест открывает профиль через меню и проверяет email учебного аккаунта.
-- Регистрация через форму создаёт пользователя с уникальным email. Тест проверяет этот email в профиле.
+| Папка | Сценарии |
+| --- | --- |
+| `tests/create` | Публикация с фото, проверка в профиле, каталоге и карточке. Пустая форма, вход гостя, превышение лимитов цены и количества. |
+| `tests/favorites` | Пустой список, добавление, обновление страницы, удаление и поиск без совпадений. |
+| `tests/practice` | Валидация формы входа, вход через API и регистрация. |
 
 ## Подготовка
 
-Нужен Node.js 22.15 или новее.
+Понадобятся Node.js 22.15 или новее и учебный аккаунт Testboard.
 
 ```bash
 git clone https://github.com/notcami/web-tests-student.git
@@ -20,27 +20,34 @@ npx playwright install chromium
 cp .env.example .env
 ```
 
-Для входа через API укажите в `.env` email и пароль действующего учебного аккаунта Testboard (`E2E_USER_EMAIL` и `E2E_USER_PASSWORD`). Гостевые сценарии работают без `.env`. Адрес стенда можно переопределить через `BASE_URL`.
+В локальном `.env` заполните `E2E_USER_EMAIL` и `E2E_USER_PASSWORD`. Адрес стенда задаётся в `BASE_URL`.
 
-## Запуск и проверка независимости
+Каждый тест открывает новый контекст браузера. Для публикации используется сессия учебного аккаунта. В тестах избранного объявления создаются через API этого аккаунта, а браузер остаётся гостевым. Фото берётся из `assets/test-photo.png`. После теста фикстура проверяет владельца и удаляет только созданные в этом тесте объявления.
+
+## Запуск
+
+Один сценарий по названию
 
 ```bash
-npm test -- tests/practice
-npm test -- tests/practice -g 'пустая форма'
-npm test -- tests/practice -g 'вход через API'
-npm test -- tests/practice -g 'регистрация нового пользователя'
-npm test -- tests/practice --repeat-each=3
-npm run report
+npx playwright test tests/create -g "цена выше лимита"
 ```
 
-Playwright создаёт отдельный контекст браузера для каждого теста. При падении в `test-results/` сохраняются скриншот и trace.
+Все десять сценариев лабораторной по три раза
 
-## Структура
+```bash
+npx playwright test tests/create tests/favorites --repeat-each=3
+```
 
-- `pages/` содержит Page Object главной страницы, окна входа, формы регистрации и профиля.
-- `helpers/auth.js` получает сессию через API и записывает её в `localStorage`.
-- `fixtures/auth.fixture.js` передаёт авторизованную страницу через `authedPage`.
-- `configs/environment.js` загружает настройки стенда и данные учебного аккаунта.
-- `tests/practice/login.spec.js` содержит сценарии и проверки.
+Весь проект, включая практику
 
-[Условия практики](docs/02-architecture.md) · [Первая практика](docs/01-first-test.md) · [Лабораторная работа](docs/03-laboratory.md)
+```bash
+npx playwright test
+```
+
+## Отчёт
+
+```bash
+npx playwright show-report
+```
+
+В отчёте последнего запуска откройте упавший тест. В разделе Traces можно посмотреть действия, состояние страницы и сетевые запросы. Скриншот и trace сохраняются в `test-results/`.
